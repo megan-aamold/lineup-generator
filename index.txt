@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Magic 8 Ball & Lineup Generator</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: lightblue;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* Screens */
+.screen {
+  display: none;
+  padding: 40px;
+}
+.active {
+  display: block;
+}
+button {
+  padding: 15px 25px;
+  font-size: 16px;
+  margin: 10px;
+  cursor: pointer;
+}
+
+/* 8 Ball */
+.ball {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle at top left, #444, #000);
+  border-radius: 50%;
+  margin: 40px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+.answer {
+  width: 160px;
+  height: 160px;
+  background: #111;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-weight: bold;
+  font-size: 16px;
+}
+.shake {
+  animation: shake 0.6s;
+}
+@keyframes shake {
+  0% { transform: translate(0); }
+  25% { transform: translate(-8px, 5px); }
+  50% { transform: translate(8px, -5px); }
+  75% { transform: translate(-6px, 4px); }
+  100% { transform: translate(0); }
+}
+
+/* Lineup generator */
+textarea {
+  width: 300px;
+  height: 150px;
+  font-size: 14px;
+}
+.output {
+  margin-top: 20px;
+  font-size: 18px;
+  min-height: 120px;
+}
+.pop {
+  display: inline-block;
+  animation: pop 0.4s ease forwards;
+}
+@keyframes pop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.finalLineup {
+  margin-top: 20px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <h1>Choose your game!</h1>
+  <p>Let's go DU! ❤️💛<p>
+  <button onclick="showScreen('eightBall')">🎱 Magic 8 Ball</button>
+  <button onclick="showScreen('lineup')">🤸 Lineup Generator</button>
+<footer style="margin-top: 40px; font-size: 14px; color: gray;">
+  &copy; 2026 Megan Aamold. All rights reserved.
+</footer>
+</div>
+  
+<!-- MAGIC 8 BALL SCREEN -->
+<div class="screen" id="eightBall">
+  <button onclick="showScreen('home')">⬅ Back</button>
+  <h2>Magic 8 Ball</h2>
+
+  <div class="ball" id="ball">
+    <div class="answer" id="eightBallAnswer">CLICK TO SHAKE</div>
+  </div>
+<footer style="margin-top: 40px; font-size: 14px; color: gray;">
+  &copy; 2026 Megan Aamold. All rights reserved.
+</footer>
+</div>
+<!-- LINEUP GENERATOR SCREEN -->
+<div class="screen" id="lineup">
+  <button onclick="showScreen('home')">⬅ Back</button>
+  <h2>Lineup Generator</h2>
+  <p>Enter names (one per line):</p>
+  <textarea id="namesInput"></textarea><br>
+  <button onclick="generateLineup()">Generate Lineup</button>
+  <div class="output" id="lineupOutput"></div>
+  <div class="finalLineup" id="finalLineup"></div>
+  
+  <footer style="margin-top: 40px; font-size: 14px; color: gray;">
+  &copy; 2026 Megan Aamold. All rights reserved.
+</footer>
+  </div>
+
+<script>
+// Screen switching
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+// Magic 8 Ball
+const eightBallAnswers = [
+  "YES","NO","MAYBE","TRY AGAIN LATER",
+  "MOST DEFINITELY","I DOUBT IT",
+  "SIGNS POINT TO YES","VERY UNLIKELY",
+  "PERCHANCE","GIRL IDK"
+];
+
+const ball = document.getElementById("ball");
+const eightBallAnswer = document.getElementById("eightBallAnswer");
+
+// Attach click listener to ball
+ball.addEventListener("click", shakeBall);
+
+function shakeBall() {
+  // Trigger shake animation
+  ball.classList.remove("shake");
+  void ball.offsetWidth; // restart animation
+  ball.classList.add("shake");
+
+  // Decide randomly if we show "THINKING..." or skip
+  const showThinking = Math.random() < 0.7; // 70% chance to show thinking
+  if (showThinking) {
+    eightBallAnswer.textContent = "THINKING...";
+  } else {
+    eightBallAnswer.textContent = "";
+  }
+
+  // Random delay before showing the answer (500ms - 1200ms)
+  const delay = 500 + Math.random() * 700;
+
+  setTimeout(() => {
+    const i = Math.floor(Math.random() * eightBallAnswers.length);
+    eightBallAnswer.textContent = eightBallAnswers[i];
+  }, delay);
+}
+
+// Lineup Generator
+function generateLineup() {
+  const input = document.getElementById("namesInput").value;
+  let names = input.split("\n").map(n => n.trim()).filter(n => n);
+  if (names.length < 2) {
+    alert("Please enter at least two names.");
+    return;
+  }
+
+  // Shuffle names
+  names.sort(() => Math.random() - 0.5);
+
+  const positions = [];
+  for (let i = 0; i < names.length; i++) {
+    if (i === 0) positions.push("leadoff");
+    else if (i === names.length - 2) positions.push("anchor");
+    else if (i === names.length - 1) positions.push("exhibition");
+    else positions.push(`position ${i + 1}`);
+  }
+
+  const output = document.getElementById("lineupOutput");
+  const finalList = document.getElementById("finalLineup");
+  output.innerHTML = "";  // clear any previous pop
+  finalList.innerHTML = "";
+
+  let index = 0;
+
+  function revealNext() {
+    if (index >= names.length) {
+      // Once all revealed, show final ordered list
+      let fullList = names.map((name, i) => `${name} your ${positions[i]}!`).join("<br>");
+      finalList.innerHTML = fullList;
+      return;
+    }
+
+    // Clear previous announcement
+    output.innerHTML = "";
+
+    // Pop animation for current name
+    const p = document.createElement("p");
+    p.classList.add("pop");
+    p.innerHTML = `${names[index]}, your ${positions[index]}!`;
+    output.appendChild(p);
+
+    index++;
+    setTimeout(revealNext, 2000); // 2.0s pause between announcements
+  }
+
+  revealNext();
+}
+</script>
+
+</body>
+</html>
